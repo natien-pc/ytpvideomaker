@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # utils.py -- helper utilities for running ffmpeg and managing temporary files
 import os
 import subprocess
@@ -6,24 +7,20 @@ import shutil
 import sys
 
 def run_subprocess(cmd, shell=False, check=True):
-    """
-    Run a command list (cmd) with subprocess, stream output to console.
-    Returns the process return code.
-    """
     if isinstance(cmd, (list, tuple)):
         args = cmd
     else:
         args = cmd
-    # Print for debugging (legacy-era consoles)
     try:
-        print("Running:", " ".join(args))
-    except Exception:
+        # Print command for debug; keep ASCII-safe fallback
         try:
-            print("Running:", args)
+            printable = " ".join(args)
         except Exception:
-            pass
+            printable = str(args)
+        print("Running: " + printable)
+    except Exception:
+        pass
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=shell)
-    # stream output
     for line in iter(p.stdout.readline, b''):
         try:
             sys.stdout.write(line.decode("utf-8", errors="ignore"))
@@ -40,7 +37,6 @@ def run_subprocess(cmd, shell=False, check=True):
 def get_temp_file(prefix="ytp_", suffix=".mp4"):
     fd, path = tempfile.mkstemp(prefix=prefix, suffix=suffix)
     os.close(fd)
-    # remove the zero-length file; ffmpeg will create output
     try:
         os.unlink(path)
     except Exception:
@@ -51,7 +47,6 @@ def open_with_default(path):
     if os.name == "nt":
         os.startfile(path)
     else:
-        # try xdg-open or open
         try:
             subprocess.call(["xdg-open", path])
         except Exception:
@@ -65,7 +60,6 @@ def ffmpeg_version(ffmpeg_exec="ffmpeg"):
         p = subprocess.Popen([ffmpeg_exec, "-version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         out, err = p.communicate()
         s = out.decode("utf-8", errors="ignore") if isinstance(out, bytes) else out
-        # first line contains version
         first = s.splitlines()[0] if s else "unknown"
         return first
     except Exception as e:

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # project.py -- Project model and simple clip representation (JSON serializable)
 import json
 import os
