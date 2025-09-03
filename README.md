@@ -1,4 +1,3 @@
-```markdown
 YTP Video Maker (Beta) — Legacy edition
 ======================================
 
